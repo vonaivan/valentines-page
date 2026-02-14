@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentines Day Bebi 💖</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', cursive;
+    background: radial-gradient(circle at top, #ff8fb1, #ff4e8d, #1a001f);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+/* Greeting */
+#greeting {
+    position: absolute;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: bold;
+    z-index: 5;
+    text-align: center;
+}
+
+/* Countdown */
+.countdown {
+    position: fixed;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: bold;
+    z-index: 20;
+    animation: pop 0.5s ease;
+}
+
+/* Popup */
+.popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: #ffc0cb; /* light pink */
+    color: #444;
+    padding: 30px;
+    border-radius: 20px;
+    width: 85%;
+    max-width: 420px;
+    text-align: center;
+    transition: 0.3s ease;
+    z-index: 10;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+.popup.active {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* Floating hearts */
+.floating-heart {
+    position: absolute;
+    font-size: 20px;
+    animation: rise 5s linear infinite;
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+@keyframes rise {
+    0% { transform: translateY(100vh); opacity: 1; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+@keyframes pop {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Greeting -->
+<div id="greeting">💖 Happy Valentines Day Bebi 💖</div>
+
+<!-- Countdown -->
+<div class="countdown" id="countdown"></div>
+
+<!-- Love Letter -->
+<div class="popup" id="popup">
+    <h2>For You, My Love 💖</h2>
+    <p>
+        Hi baby! Sorry, amo lang ni gift ko. Happy Valentines Day! Iloveyouuusomuch, you know naman nga palangga2 taka. Kag bisan hindi man Valentines, gusto ko happy ka kag mafeel mo nga wabwab taka. Iloveyouuusomuch, palangga ko 💕
+    </p>
+</div>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+    <source src="blue.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
+
+<script>
+const music = document.getElementById("bgMusic");
+const countdownEl = document.getElementById("countdown");
+const greetingEl = document.getElementById("greeting");
+
+// Floating hearts background
+function createFloatingHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("floating-heart");
+    const hearts = ["❤️","💖","💘","💕","💓","💞"];
+    heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (15 + Math.random() * 25) + "px";
+    heart.style.opacity = 0.5 + Math.random() * 0.5;
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5000);
+}
+setInterval(createFloatingHeart, 800);
+
+// Play music on first touch/click (mobile friendly) with fade-in
+function playMusic() {
+    music.volume = 0;
+    music.play().then(() => {
+        let fade = setInterval(() => {
+            if (music.volume < 0.9) {
+                music.volume = Math.min(music.volume + 0.05, 0.9);
+            } else {
+                clearInterval(fade);
+            }
+        }, 200);
+    }).catch(err => console.log("Music blocked:", err));
+
+    window.removeEventListener("touchstart", playMusic);
+    window.removeEventListener("click", playMusic);
+}
+
+// Add first touch/click listener
+window.addEventListener("touchstart", playMusic, { once: true });
+window.addEventListener("click", playMusic, { once: true });
+
+// Automatic sequence
+window.onload = function() {
+    // Show greeting for 2 seconds
+    setTimeout(() => {
+        greetingEl.style.display = "none";
+        startCountdown();
+    }, 2000);
+}
+
+// Countdown function
+function startCountdown() {
+    countdownEl.style.display = "block";
+    let count = 3;
+    countdownEl.innerHTML = count;
+
+    const interval = setInterval(() => {
+        count--;
+        if (count > 0) {
+            countdownEl.innerHTML = count;
+        } else {
+            clearInterval(interval);
+            countdownEl.style.display = "none";
+            openLetter();
+        }
+    }, 1000);
+}
+
+// Open letter popup
+function openLetter() {
+    document.getElementById("popup").classList.add("active");
+}
+</script>
+
+</body>
+</html>
